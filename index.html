@@ -166,9 +166,14 @@ const SEED={
 "2024-09":{i:{pts:1232371,jihi:5782500,rec:938,nw:77}},
 "2025-09":{i:{pts:1336682,rec:1009,nw:64,rcA:457,rcR:222},j:{1:{a:818000},3:{a:165000},4:{a:1020000},5:{a:1100000},7:{a:120000},8:{a:240000},9:{a:80000},10:{a:56000}},r:{issue:"悪天候もあり、キャンセル率の高い月だった。自費については高単価の入金がなく、目標届かなかった"}}
 };
-if(!D.seeded){for(const k of Object.keys(SEED)){if(!D.m[k])D.m[k]=SEED[k]}D.seeded="r7hist1";try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}}
 const SEEDCN={"2025-04":{cnN:109,cnP:40,cnW:29},"2025-05":{cnN:83,cnW:25},"2025-06":{cnN:99,cnW:23},"2025-07":{cnN:133},"2025-08":{cnN:119},"2025-09":{cnN:110}};
-if(!D.seededCn){for(const k of Object.keys(SEEDCN)){const o=D.m[k]||(D.m[k]={i:{},j:{},r:{}});o.i=o.i||{};for(const f of Object.keys(SEEDCN[k])){if(o.i[f]===undefined)o.i[f]=SEEDCN[k][f]}}D.seededCn=1;try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}}
+/* 過去データを不足分だけ補完し、全月の i/j/r を必ず用意する（seededフラグに依存せず毎回実行） */
+function normD(){if(!D.m)D.m={};if(!D.t)D.t={};
+for(const k of Object.keys(SEED)){if(!D.m[k])D.m[k]=SEED[k]}
+for(const k of Object.keys(SEEDCN)){const o=D.m[k]||(D.m[k]={i:{},j:{},r:{}});o.i=o.i||{};for(const f of Object.keys(SEEDCN[k])){if(o.i[f]===undefined)o.i[f]=SEEDCN[k][f]}}
+for(const k of Object.keys(D.m)){const o=D.m[k];if(!o)continue;o.i=o.i||{};o.j=o.j||{};o.r=o.r||{}}
+D.seeded="r7hist1";D.seededCn=1;try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}}
+normD();
 const now=new Date();let cur={y:now.getFullYear(),m:now.getMonth()+1},tab="dash";
 const key=(y,m)=>y+"-"+String(m).padStart(2,"0");
 const ck=()=>key(cur.y,cur.m);
@@ -176,7 +181,7 @@ const num=v=>+v||0;
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 const f=(n,u)=>u==="%"?n.toFixed(1):Math.round(n).toLocaleString("ja-JP");
 function save(){try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}const t=new Date();$("#st").textContent="自動保存済み "+t.getHours()+":"+String(t.getMinutes()).padStart(2,"0")}
-function calc(k){const o=D.m[k]||{i:{},j:{},r:{}},i=o.i;let jt=0,jc=0;for(const x of Object.values(o.j)){jt+=num(x.a);jc+=num(x.n)}
+function calc(k){const o=D.m[k]||{i:{},j:{},r:{}},i=o.i||{};let jt=0,jc=0;for(const x of Object.values(o.j||{})){jt+=num(x.a);jc+=num(x.n)}
 const jihi=jt>0?jt:num(i.jihi),ins=(i.pts!==undefined&&i.pts!=="")?num(i.pts)*10:num(i.ins);
 return{jt,jc,jihi,ins,pts:num(i.pts),cxr:num(i.pt)?(num(i.cx)+num(i.ns))/num(i.pt)*100:0,total:ins+jihi,rec:num(i.rec),nw:num(i.nw),pt:num(i.pt),rate:num(i.rcA)?num(i.rcR)/num(i.rcA)*100:0,cx:num(i.cx),ns:num(i.ns),drop:num(i.pt)?num(i.dr)/num(i.pt)*100:0,lnN:num(i.lnN),lnA:num(i.lnA)}}
 function pct(m,a){const t=TG(m[0]);if(m[0]==="cxr"&&!calc(ck()).pt)return null;return t?a/t*100:null}
@@ -202,10 +207,10 @@ for(let g=0;g<=4;g++){const v=mx*g/4;s+=`<line class="gg" x1="${L}" x2="${W-10}"
 a.forEach((v,i)=>{const bw=pw/12*.5;s+=`<rect class="gb" x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${T+ph-Y(v)}" rx="3"/><text class="gt" x="${X(i)}" y="${H-10}" text-anchor="middle">${i+1}月</text>`});
 const pts=b.map((v,i)=>v>0?X(i)+","+Y(v):null).filter(Boolean).join(" ");if(pts)s+=`<polyline class="gl" points="${pts}"/>`;
 return s+"</svg>"}
-function report(){const k=ck(),c=calc(k),o=D.m[k]||{i:{},j:{},r:{}};
+function report(){const k=ck(),c=calc(k),o=D.m[k]||{i:{},j:{},r:{}},oj=o.j||{},orr=o.r||{};
 const CRS=C().filter(r=>r.date&&r.date.slice(0,7)===k),CS=cst(CRS),LY=calc(key(cur.y-1,cur.m));
 const ii=o.i||{},CR2=(ii.cnN!==undefined&&ii.cnN!=="")?[["カウンセリング数（月次集計）",f(num(ii.cnN))+"件"],["自費提案数",f(num(ii.cnP))+"件"],["成約数",f(num(ii.cnW))+"件"],["成約率",(num(ii.cnP)?(num(ii.cnW)/num(ii.cnP)*100).toFixed(1):(num(ii.cnN)?(num(ii.cnW)/num(ii.cnN)*100).toFixed(1):"–"))+"%"],["自費成約金額（見込み・記録集計）",f(CS.amt)+"円"]]:[["カウンセリング件数",CS.n+"件"],["成約",CS.w+"件"],["検討中",CS.p+"件"],["見送り",CS.l+"件"],["提案なし",CS.x+"件"],["成約率",CS.rate.toFixed(1)+"%"],["自費成約金額（見込み）",f(CS.amt)+"円"]];
-$("#report").innerHTML=`<h1>振り返りシート　${cur.y}年${cur.m}月</h1><div style="font-size:12px;margin-bottom:6px">前年同月：総売上 ${f(LY.total)}円 ／ 自費売上 ${f(LY.jihi)}円</div><div class="g3"><div><h3>月間実績</h3><table><tr><th>項目</th><th>実績</th><th>目標</th><th>達成率</th></tr>${M.map(m=>{const a=c[m[0]],p=pct(m,a),t=TG(m[0]);return`<tr><td>${m[1]}</td><td>${m[0]==="cxr"&&!c.pt?"—":f(a,m[2])+m[2]}</td><td>${t?f(t,m[2])+m[2]:"–"}</td><td style="font-weight:700;color:${p==null?"inherit":(m[3]?(p<=100?"#1f9d6b":"#d9534f"):(p>=100?"#1f9d6b":p>=80?"#3b8fd0":"#d9534f"))}">${p==null?"–":p.toFixed(0)+"%"}</td></tr>`}).join("")}</table></div><div><h3>自費売上内訳</h3><table><tr><th>項目</th><th>件数</th><th>金額（円）</th><th>目標</th><th>達成率</th></tr>${JI.map((n,i)=>{const x=o.j[i]||{};return`<tr><td>${n}</td><td>${f(num(x.n))}</td><td>${f(num(x.a))}</td><td>${jT(ck(),i)?f(jT(ck(),i)):"–"}</td><td style="font-weight:700;color:${jT(ck(),i)?((num(x.a)/jT(ck(),i)*100)>=100?"#1f9d6b":(num(x.a)/jT(ck(),i)*100)>=80?"#3b8fd0":"#d9534f"):"inherit"}">${jT(ck(),i)?(num(x.a)/jT(ck(),i)*100).toFixed(0)+"%":"–"}</td></tr>`}).join("")}<tr><td><b>合計</b></td><td><b>${f(c.jc)}</b></td><td><b>${f(c.jt)}</b></td><td></td><td></td></tr></table></div><div>${RV.map(r=>`<h3>${r[1]}</h3><div class="rv">${esc(o.r[r[0]])}</div>`).join("")}</div></div><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:8px"><div><h3>カウンセリング集計</h3><table><tr><th>項目</th><th>実績</th></tr>${CR2.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table></div><div><h3>カウンセリング カテゴリー別</h3><table><tr><th>区分</th><th>件数</th><th>成約</th><th>成約率</th></tr>${CT.map(t=>{const x=cst(CRS.filter(r=>r.type===t));return`<tr><td>${t}</td><td>${x.n}</td><td>${x.w}</td><td>${x.n?x.rate.toFixed(1)+"%":"–"}</td></tr>`}).join("")}</table></div></div>`}
+$("#report").innerHTML=`<h1>振り返りシート　${cur.y}年${cur.m}月</h1><div style="font-size:12px;margin-bottom:6px">前年同月：総売上 ${f(LY.total)}円 ／ 自費売上 ${f(LY.jihi)}円</div><div class="g3"><div><h3>月間実績</h3><table><tr><th>項目</th><th>実績</th><th>目標</th><th>達成率</th></tr>${M.map(m=>{const a=c[m[0]],p=pct(m,a),t=TG(m[0]);return`<tr><td>${m[1]}</td><td>${m[0]==="cxr"&&!c.pt?"—":f(a,m[2])+m[2]}</td><td>${t?f(t,m[2])+m[2]:"–"}</td><td style="font-weight:700;color:${p==null?"inherit":(m[3]?(p<=100?"#1f9d6b":"#d9534f"):(p>=100?"#1f9d6b":p>=80?"#3b8fd0":"#d9534f"))}">${p==null?"–":p.toFixed(0)+"%"}</td></tr>`}).join("")}</table></div><div><h3>自費売上内訳</h3><table><tr><th>項目</th><th>件数</th><th>金額（円）</th><th>目標</th><th>達成率</th></tr>${JI.map((n,i)=>{const x=oj[i]||{};return`<tr><td>${n}</td><td>${f(num(x.n))}</td><td>${f(num(x.a))}</td><td>${jT(ck(),i)?f(jT(ck(),i)):"–"}</td><td style="font-weight:700;color:${jT(ck(),i)?((num(x.a)/jT(ck(),i)*100)>=100?"#1f9d6b":(num(x.a)/jT(ck(),i)*100)>=80?"#3b8fd0":"#d9534f"):"inherit"}">${jT(ck(),i)?(num(x.a)/jT(ck(),i)*100).toFixed(0)+"%":"–"}</td></tr>`}).join("")}<tr><td><b>合計</b></td><td><b>${f(c.jc)}</b></td><td><b>${f(c.jt)}</b></td><td></td><td></td></tr></table></div><div>${RV.map(r=>`<h3>${r[1]}</h3><div class="rv">${esc(orr[r[0]])}</div>`).join("")}</div></div><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:8px"><div><h3>カウンセリング集計</h3><table><tr><th>項目</th><th>実績</th></tr>${CR2.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table></div><div><h3>カウンセリング カテゴリー別</h3><table><tr><th>区分</th><th>件数</th><th>成約</th><th>成約率</th></tr>${CT.map(t=>{const x=cst(CRS.filter(r=>r.type===t));return`<tr><td>${t}</td><td>${x.n}</td><td>${x.w}</td><td>${x.n?x.rate.toFixed(1)+"%":"–"}</td></tr>`}).join("")}</table></div></div>`}
 function upd(){const c=calc(ck());if($("#jt")){$("#jt").textContent=f(c.jt)+"円";$("#jc").textContent=f(c.jc)+"件"}
 if($("#jh"))$("#jh").textContent=c.jt>0?"自費売上管理の合計を自動反映中":"";report()}
 function render(){$("#sy").value=cur.y;$("#sm").value=cur.m;
@@ -221,7 +226,7 @@ if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}
 const a=b.dataset.act;
 if(a==="print"){report();window.print()}
 if(a==="exp"){const t=$("#bk");t.value=JSON.stringify(D);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}$("#bkm").textContent=ok?"コピーしました":"表示された文字列を控えてください"}
-if(a==="imp"){try{const x=JSON.parse($("#bk").value);if(!x||!x.m)throw 0;D=x;if(!D.t)D.t={};save();$("#bkm").textContent="復元しました";upd()}catch(x){$("#bkm").textContent="復元できませんでした（形式を確認してください）"}}});
+if(a==="imp"){try{const x=JSON.parse($("#bk").value);if(!x||!x.m)throw 0;D=x;if(!D.t)D.t={};normD();save();$("#bkm").textContent="復元しました";upd()}catch(x){$("#bkm").textContent="復元できませんでした（形式を確認してください）"}}});
 $("#pv").onclick=()=>mv(-1);$("#nx").onclick=()=>mv(1);
 $("#sy").onchange=e=>{cur.y=+e.target.value;render()};$("#sm").onchange=e=>{cur.m=+e.target.value;render()};
 /* ===== カウンセリング管理 ===== */
