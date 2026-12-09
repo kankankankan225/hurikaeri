@@ -72,11 +72,11 @@ svg.ch{width:100%;height:auto}
 :root{padding:0}
 html,body{background:#fff!important}
 .app,body::before{display:none!important}
-#report{display:block;color:#1d2b3a;font-size:11px;line-height:1.35}
+#report{display:block;color:#1d2b3a;font-size:12px;line-height:1.35}
 #report h1{font-size:20px;margin:0 0 6px;color:#2b86c5;border-bottom:2px solid #4aa3df;padding-bottom:4px}
 #report .g3{display:grid;grid-template-columns:1.25fr 1fr 1.3fr;gap:10px}
 #report table{margin-bottom:8px}
-#report th,#report td{padding:3px 5px;border-bottom:1px solid #cfe0ee;font-size:11px}
+#report th,#report td{padding:3px 5px;border-bottom:1px solid #cfe0ee;font-size:12px}
 #report th{background:#eaf5fc;color:#44586b}
 #report h3{font-size:12px;margin:0 0 3px;color:#2b86c5}
 #report .rv{border:1px solid #cfe0ee;border-radius:4px;padding:4px 6px;margin-bottom:5px;white-space:pre-wrap;min-height:44px;font-size:11px}
@@ -113,7 +113,7 @@ html,body{background:#fff!important}
 <div id="report"></div>
 <script>
 const $=s=>document.querySelector(s);
-const FIELDS=[["pts","保険点数","点"],["jihi","自費売上","円"],["rec","レセプト枚数","枚"],["nw","新患数","人"],["pt","総患者数","人"],["rcA","リコール案内数","件"],["rcR","リコール予約数","件"],["cx","当日キャンセル数","件"],["ns","無断キャンセル数","件"],["dr","中断患者数","人"],["lnN","デンタルローン契約件数","件"],["lnA","デンタルローン契約金額","円"]];
+const FIELDS=[["pts","保険点数","点"],["jihi","自費売上","円"],["rec","レセプト枚数","枚"],["nw","新患数","人"],["pt","総患者数","人"],["rcA","リコール案内数","件"],["rcR","リコール予約数","件"],["cx","当日キャンセル数","件"],["ns","無断キャンセル数","件"],["dr","中断患者数","人"],["lnN","デンタルローン契約件数","件"],["lnA","デンタルローン契約金額","円"],["cnN","カウンセリング数","件"],["cnP","自費提案数","件"],["cnW","成約数","件"]];
 const JI=["インプラント","クリアコレクト","プレオルソ","ファイバーコア","インレー、アンレー","ジルコニアCr","e-maxCr","ジルコニアボンドCr","ホワイトニング","義歯","その他"];
 const M=[["total","総売上","円"],["ins","保険売上","円"],["jihi","自費売上","円"],["pts","保険点数","点"],["rec","レセプト枚数","枚"],["nw","新患数","人"],["pt","総患者数","人"],["rate","リコール率","%"],["cx","当日キャンセル数","件",1],["ns","無断キャンセル数","件",1],["cxr","キャンセル率","%",1],["drop","中断来院率","%",1],["lnN","ローン契約件数","件"],["lnA","ローン契約金額","円"]];
 const RV=[["good","今月の良かった点"],["issue","今月の課題"],["cause","課題の原因"],["plan","来月の改善策"],["goal","来月の目標"]];
@@ -121,6 +121,54 @@ const TABS=[["dash","ダッシュボード"],["inp","月間入力"],["jh","自�
 const SK="furikaeri1";
 let D=null;try{D=JSON.parse(localStorage.getItem(SK))}catch(e){}
 if(!D||!D.m)D={m:{},t:{}};
+/* ===== 過去履歴の初期データ（R2〜R7・3〜9月、医院の月次集計表から転記） ===== */
+const SEED={
+"2020-03":{i:{pts:1017399,jihi:3032000,rec:757,nw:124}},
+"2021-03":{i:{pts:1029702,jihi:2510000,rec:820,nw:127}},
+"2022-03":{i:{pts:1143916,jihi:5569400,rec:887,nw:91}},
+"2023-03":{i:{pts:1124625,jihi:3709500,rec:924,nw:61}},
+"2024-03":{i:{pts:1232691,jihi:3811500,rec:989,nw:61}},
+"2025-03":{i:{pts:1381654,rec:1067,nw:68},j:{0:{n:3,a:120000},1:{n:4,a:307000},3:{n:7,a:105000},4:{n:13,a:785000},5:{n:7,a:700000},6:{n:2,a:160000},8:{n:10,a:160000},9:{n:1,a:200000},10:{a:58000}}},
+"2020-04":{i:{pts:940321,jihi:1014000,rec:707,nw:95}},
+"2021-04":{i:{pts:985617,jihi:3700000,rec:783,nw:100}},
+"2022-04":{i:{pts:1070895,jihi:5351400,rec:882,nw:70}},
+"2023-04":{i:{pts:1018497,jihi:3736500,rec:861,nw:64}},
+"2024-04":{i:{pts:1222564,jihi:6289500,rec:962,nw:66}},
+"2025-04":{i:{pts:1203291,rec:954,nw:74,rcA:418,rcR:209},j:{0:{n:4,a:1600000},1:{n:6,a:901500},3:{n:6,a:90000},4:{n:20,a:1215000},5:{n:9,a:900000},6:{n:3,a:240000},7:{n:0,a:0},8:{n:9,a:166000},9:{n:1,a:80000},10:{a:61000}},r:{issue:"月末月初が患者数少ない+キャンセル多い",plan:"〈改善策〉①月初はリコールの予約をこちらから提案"}},
+"2020-05":{i:{pts:850578,jihi:494500,rec:888,nw:110}},
+"2021-05":{i:{pts:921612,jihi:2762000,rec:882,nw:79}},
+"2022-05":{i:{pts:1003046,jihi:4300200,rec:825,nw:73}},
+"2023-05":{i:{pts:1008450,jihi:4067500,rec:876,nw:48}},
+"2024-05":{i:{pts:1153611,jihi:4483500,rec:934,nw:82}},
+"2025-05":{i:{pts:1260910,rec:962,nw:66,rcA:374,rcR:180},j:{0:{n:2,a:600000},1:{a:597500},3:{n:24,a:360000},4:{n:9,a:515000},5:{n:8,a:800000},6:{n:6,a:480000},8:{n:5,a:105000},10:{a:40500}},r:{good:"キャンセル率9.7%（目標の10%以下達成！）",issue:"IPが少なかった+予定変更も続いた",plan:"予約金もらうようにする。CADInがすごく増えてるので、そこを自費に持っていく！（Dr：今後脱離、破折多くなりそうだからなるべく進めないでって）"}},
+"2020-06":{i:{pts:1013777,jihi:1217000,rec:754,nw:114}},
+"2021-06":{i:{pts:1193350,jihi:6305000,rec:933,nw:120}},
+"2022-06":{i:{pts:1066043,jihi:5969800,rec:872,nw:82}},
+"2023-06":{i:{pts:1067077,jihi:6732500,rec:914,nw:79}},
+"2024-06":{i:{pts:1134871,jihi:3413000,rec:948,nw:98}},
+"2025-06":{i:{pts:1420085,rec:1057,nw:81,rcA:501,rcR:217},j:{0:{a:1050000},1:{n:3,a:156000},3:{n:16,a:240000},4:{n:13,a:703500},5:{n:10,a:1000000},6:{n:2,a:160000},7:{n:2,a:240000},8:{n:7,a:150000},9:{n:1,a:80000},10:{a:92000}},r:{issue:"キャンセル率9.6%。6月から保険点数が変わったので、140万点台と多かったですが、リコール率が例年より少なかったです",plan:"自費の未達が続いているのは浅沼の責任なので、改善策を出します"}},
+"2020-07":{i:{pts:906597,jihi:1834000,rec:697,nw:119}},
+"2021-07":{i:{pts:990434,jihi:6489120,rec:811,nw:78}},
+"2022-07":{i:{pts:1051272,jihi:4100000,rec:870,nw:73}},
+"2023-07":{i:{pts:1116075,jihi:6033000,rec:929,nw:83}},
+"2024-07":{i:{pts:1251138,jihi:6233500,rec:994,nw:66}},
+"2025-07":{i:{pts:1514769,rec:1140,nw:85,rcA:461,rcR:273},j:{0:{a:1000000},1:{a:319500},3:{n:16,a:240000},4:{n:8,a:480000},5:{n:20,a:2000000},6:{n:2,a:160000},7:{n:13,a:1320000},8:{a:182500},10:{a:121000}},r:{good:"自費のスポーツMPをHP見たなどで入れる人が来た！デンタルローンの使用があり大物入りました",plan:"プレオルソ・クリコレで計算入れてます。8月もローンいるので、お金で悩んでいる人がいたらデンタルローン声かけ"}},
+"2020-08":{i:{pts:748299,jihi:333000,rec:678}},
+"2021-08":{i:{pts:925680,jihi:4570000,rec:812}},
+"2022-08":{i:{pts:885623,jihi:3341400,rec:747}},
+"2023-08":{i:{pts:882100,jihi:3904000,rec:829}},
+"2024-08":{i:{pts:1034480,jihi:4270500,rec:881,nw:67}},
+"2025-08":{i:{pts:1231602,rec:990,nw:66,rcA:484,rcR:207},j:{0:{a:700000},1:{n:2,a:150500},3:{n:14,a:210000},4:{n:8,a:500000},5:{n:5,a:500000},6:{n:1,a:80000},7:{n:1,a:120000},8:{a:155000},10:{a:71500}},r:{issue:"8月といえど、自費が低かった。連休明けimpが多かったので、ホテツが少ないのは仕方ないが、インプラントやクリコレなども少なかった",plan:"TC：デンタルローンを動かして大口が入るようにする"}},
+"2020-09":{i:{pts:915235,jihi:1236500,rec:784,nw:104}},
+"2021-09":{i:{pts:920418,jihi:5167000,rec:796,nw:66}},
+"2022-09":{i:{pts:873068,jihi:5343000,rec:724,nw:50}},
+"2023-09":{i:{pts:892815,jihi:6974500,rec:815,nw:54}},
+"2024-09":{i:{pts:1232371,jihi:5782500,rec:938,nw:77}},
+"2025-09":{i:{pts:1336682,rec:1009,nw:64,rcA:457,rcR:222},j:{1:{a:818000},3:{a:165000},4:{a:1020000},5:{a:1100000},7:{a:120000},8:{a:240000},9:{a:80000},10:{a:56000}},r:{issue:"悪天候もあり、キャンセル率の高い月だった。自費については高単価の入金がなく、目標届かなかった"}}
+};
+if(!D.seeded){for(const k of Object.keys(SEED)){if(!D.m[k])D.m[k]=SEED[k]}D.seeded="r7hist1";try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}}
+const SEEDCN={"2025-04":{cnN:109,cnP:40,cnW:29},"2025-05":{cnN:83,cnW:25},"2025-06":{cnN:99,cnW:23},"2025-07":{cnN:133},"2025-08":{cnN:119},"2025-09":{cnN:110}};
+if(!D.seededCn){for(const k of Object.keys(SEEDCN)){const o=D.m[k]||(D.m[k]={i:{},j:{},r:{}});o.i=o.i||{};for(const f of Object.keys(SEEDCN[k])){if(o.i[f]===undefined)o.i[f]=SEEDCN[k][f]}}D.seededCn=1;try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}}
 const now=new Date();let cur={y:now.getFullYear(),m:now.getMonth()+1},tab="dash";
 const key=(y,m)=>y+"-"+String(m).padStart(2,"0");
 const ck=()=>key(cur.y,cur.m);
@@ -154,7 +202,9 @@ a.forEach((v,i)=>{const bw=pw/12*.5;s+=`<rect class="gb" x="${X(i)-bw/2}" y="${Y
 const pts=b.map((v,i)=>v>0?X(i)+","+Y(v):null).filter(Boolean).join(" ");if(pts)s+=`<polyline class="gl" points="${pts}"/>`;
 return s+"</svg>"}
 function report(){const k=ck(),c=calc(k),o=D.m[k]||{i:{},j:{},r:{}};
-$("#report").innerHTML=`<h1>振り返りシート　${cur.y}年${cur.m}月</h1><div class="g3"><div><h3>月間実績</h3><table><tr><th>項目</th><th>実績</th><th>目標</th><th>達成率</th></tr>${M.map(m=>{const a=c[m[0]],p=pct(m,a),t=TG(m[0]);return`<tr><td>${m[1]}</td><td>${m[0]==="cxr"&&!c.pt?"—":f(a,m[2])+m[2]}</td><td>${t?f(t,m[2])+m[2]:"–"}</td><td>${p==null?"–":p.toFixed(0)+"%"}</td></tr>`}).join("")}</table></div><div><h3>自費売上内訳</h3><table><tr><th>項目</th><th>件数</th><th>金額（円）</th><th>目標</th><th>達成率</th></tr>${JI.map((n,i)=>{const x=o.j[i]||{};return`<tr><td>${n}</td><td>${f(num(x.n))}</td><td>${f(num(x.a))}</td><td>${jT(ck(),i)?f(jT(ck(),i)):"–"}</td><td>${jT(ck(),i)?(num(x.a)/jT(ck(),i)*100).toFixed(0)+"%":"–"}</td></tr>`}).join("")}<tr><td><b>合計</b></td><td><b>${f(c.jc)}</b></td><td><b>${f(c.jt)}</b></td><td></td><td></td></tr></table></div><div>${RV.map(r=>`<h3>${r[1]}</h3><div class="rv">${esc(o.r[r[0]])}</div>`).join("")}</div></div>`}
+const CRS=C().filter(r=>r.date&&r.date.slice(0,7)===k),CS=cst(CRS),LY=calc(key(cur.y-1,cur.m));
+const ii=o.i||{},CR2=(ii.cnN!==undefined&&ii.cnN!=="")?[["カウンセリング数（月次集計）",f(num(ii.cnN))+"件"],["自費提案数",f(num(ii.cnP))+"件"],["成約数",f(num(ii.cnW))+"件"],["成約率",(num(ii.cnP)?(num(ii.cnW)/num(ii.cnP)*100).toFixed(1):(num(ii.cnN)?(num(ii.cnW)/num(ii.cnN)*100).toFixed(1):"–"))+"%"],["自費成約金額（見込み・記録集計）",f(CS.amt)+"円"]]:[["カウンセリング件数",CS.n+"件"],["成約",CS.w+"件"],["検討中",CS.p+"件"],["見送り",CS.l+"件"],["提案なし",CS.x+"件"],["成約率",CS.rate.toFixed(1)+"%"],["自費成約金額（見込み）",f(CS.amt)+"円"]];
+$("#report").innerHTML=`<h1>振り返りシート　${cur.y}年${cur.m}月</h1><div style="font-size:12px;margin-bottom:6px">前年同月：総売上 ${f(LY.total)}円 ／ 自費売上 ${f(LY.jihi)}円</div><div class="g3"><div><h3>月間実績</h3><table><tr><th>項目</th><th>実績</th><th>目標</th><th>達成率</th></tr>${M.map(m=>{const a=c[m[0]],p=pct(m,a),t=TG(m[0]);return`<tr><td>${m[1]}</td><td>${m[0]==="cxr"&&!c.pt?"—":f(a,m[2])+m[2]}</td><td>${t?f(t,m[2])+m[2]:"–"}</td><td style="font-weight:700;color:${p==null?"inherit":(m[3]?(p<=100?"#1f9d6b":"#d9534f"):(p>=100?"#1f9d6b":p>=80?"#3b8fd0":"#d9534f"))}">${p==null?"–":p.toFixed(0)+"%"}</td></tr>`}).join("")}</table></div><div><h3>自費売上内訳</h3><table><tr><th>項目</th><th>件数</th><th>金額（円）</th><th>目標</th><th>達成率</th></tr>${JI.map((n,i)=>{const x=o.j[i]||{};return`<tr><td>${n}</td><td>${f(num(x.n))}</td><td>${f(num(x.a))}</td><td>${jT(ck(),i)?f(jT(ck(),i)):"–"}</td><td style="font-weight:700;color:${jT(ck(),i)?((num(x.a)/jT(ck(),i)*100)>=100?"#1f9d6b":(num(x.a)/jT(ck(),i)*100)>=80?"#3b8fd0":"#d9534f"):"inherit"}">${jT(ck(),i)?(num(x.a)/jT(ck(),i)*100).toFixed(0)+"%":"–"}</td></tr>`}).join("")}<tr><td><b>合計</b></td><td><b>${f(c.jc)}</b></td><td><b>${f(c.jt)}</b></td><td></td><td></td></tr></table></div><div>${RV.map(r=>`<h3>${r[1]}</h3><div class="rv">${esc(o.r[r[0]])}</div>`).join("")}</div></div><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:8px"><div><h3>カウンセリング集計</h3><table><tr><th>項目</th><th>実績</th></tr>${CR2.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table></div><div><h3>カウンセリング カテゴリー別</h3><table><tr><th>区分</th><th>件数</th><th>成約</th><th>成約率</th></tr>${CT.map(t=>{const x=cst(CRS.filter(r=>r.type===t));return`<tr><td>${t}</td><td>${x.n}</td><td>${x.w}</td><td>${x.n?x.rate.toFixed(1)+"%":"–"}</td></tr>`}).join("")}</table></div></div>`}
 function upd(){const c=calc(ck());if($("#jt")){$("#jt").textContent=f(c.jt)+"円";$("#jc").textContent=f(c.jc)+"件"}
 if($("#jh"))$("#jh").textContent=c.jt>0?"自費売上管理の合計を自動反映中":"";report()}
 function render(){$("#sy").value=cur.y;$("#sm").value=cur.m;
@@ -173,15 +223,14 @@ if(a==="exp"){const t=$("#bk");t.value=JSON.stringify(D);t.select();let ok=false
 if(a==="imp"){try{const x=JSON.parse($("#bk").value);if(!x||!x.m)throw 0;D=x;if(!D.t)D.t={};save();$("#bkm").textContent="復元しました";upd()}catch(x){$("#bkm").textContent="復元できませんでした（形式を確認してください）"}}});
 $("#pv").onclick=()=>mv(-1);$("#nx").onclick=()=>mv(1);
 $("#sy").onchange=e=>{cur.y=+e.target.value;render()};$("#sm").onchange=e=>{cur.m=+e.target.value;render()};
-/* ===== カウンセリング管理（試作・架空データ専用） ===== */
-const CT=["2nd","精検","中間","補綴","アフター"],ST=["成約","検討中","見送り","提案なし"],SC=["s1","s2","s3","s4"];
+/* ===== カウンセリング管理 ===== */
+const CT=["初診","2nd","精検","中間","補綴","アフター"],ST=["成約","検討中","見送り","提案なし"],SC=["s1","s2","s3","s4"];
 const C=()=>D.c||(D.c=[]),LG=()=>D.log||(D.log=[]);
 let cn={q:"",cf:"",ed:null,del:null};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const mrs=()=>C().filter(r=>r.date&&r.date.slice(0,7)===ck());
 function cst(rs){const w=rs.filter(r=>r.st==="成約");return{n:rs.length,w:w.length,p:rs.filter(r=>r.st==="検討中").length,l:rs.filter(r=>r.st==="見送り").length,x:rs.filter(r=>r.st==="提案なし").length,rate:rs.length?w.length/rs.length*100:0,amt:w.reduce((s,r)=>s+num(r.amt),0)}}
 function lg(a,r){LG().push({t:Date.now(),a,r});if(D.log.length>200)D.log.splice(0,D.log.length-200)}
-const WARN='<div class="card" style="border-color:var(--ng)"><b class="ng">試作版：架空データ専用</b><div class="hint">ログイン認証・暗号化が未実装です。実際の患者情報は入力しないでください。データはこの端末のブラウザ内に平文で保存されます。</div></div>';
 function csum(){const s=cst(mrs());const it=[["カウンセリング件数",s.n+"件"],["成約",s.w+"件"],["検討中",s.p+"件"],["見送り",s.l+"件"],["提案なし",s.x+"件"],["成約率",s.rate.toFixed(1)+"%"],["自費成約金額合計",f(s.amt)+"円"]];
 return'<h2 style="margin-top:24px">カウンセリング</h2><div class="grid">'+it.map(x=>`<div class="card"><div class="lb">${x[0]}</div><div class="big" style="font-size:32px">${x[1]}</div></div>`).join("")+'</div><p class="hint">成約金額は見込み額です。実際の自費売上とは別集計で、自費売上の合計には加算されません。</p>'}
 const crh=()=>{const s=cst(mrs()),c=calc(ck());return`<div class="lb">カウンセリング成約金額（見込み）</div><div class="big">${f(s.amt)}<small>円</small></div><div class="row"><span>実際の自費売上 ${f(c.jihi)}円</span><span>差 ${f(c.jihi-s.amt)}円</span></div>`};
@@ -198,11 +247,11 @@ function form(){const r=cn.ed==="new"?{date:today(),type:CT[0],st:ST[1]}:C().fin
 const T=(k,l,t,ex)=>`<label class="fld"><span>${l}</span><input type="${t||"text"}" data-c="${k}" value="${esc(r[k])}" ${ex||""}></label>`;
 const S=(k,l,a)=>`<label class="fld"><span>${l}</span><select data-c="${k}">${a.map(o=>`<option ${r[k]===o?"selected":""}>${o}</option>`).join("")}</select></label>`;
 const A=(k,l)=>`<label class="fld" style="grid-column:1/-1"><span>${l}</span><textarea data-c="${k}">${esc(r[k])}</textarea></label>`;
-return WARN+`<div class="card fx"><h2>${cn.ed==="new"?"新規登録":"記録の編集"}</h2><div class="fl">${T("pid","患者管理番号（英数字とハイフンのみ）","text",'maxlength="20" placeholder="TEST-001"')}${T("date","カウンセリング実施日","date")}${S("type","カウンセリング内容",CT)}${T("staff","担当者")}${S("st","成約状況",ST)}${T("amt","見積金額（円）","number",'inputmode="numeric"')}${A("wish","患者の希望や悩み")}${A("expl","説明した治療内容")}${A("prop","提案内容")}${A("react","患者の反応や希望")}${A("next","次回対応内容")}${A("memo","自由記入欄")}</div><p class="hint">患者の氏名・生年月日・連絡先は書かないでください（患者名は保存しない設計です）。</p><div class="top" style="margin-top:12px"><span><button class="pr" data-cn="save">保存</button> <button data-cn="cancel">キャンセル</button></span><span>${cn.ed!=="new"?`<button data-cn="del" style="color:var(--ng)">${cn.del?"もう一度押して削除":"削除"}</button>`:""}</span></div><div id="cm" class="ng"></div></div>`}
-V.cn=()=>cn.ed!==null?form():WARN+`<div class="card fx"><div class="top"><h2 style="margin:0">カウンセリング記録</h2><button class="pr" data-cn="new" style="font-size:20px">＋ 新規登録</button></div><div class="fl" style="margin-top:12px"><label class="fld"><span>管理番号で検索（全期間・履歴は時系列）</span><input type="text" id="q" value="${esc(cn.q)}" placeholder="例: TEST-001"></label><label class="fld"><span>カテゴリーで絞り込み</span><select id="cf"><option value="">すべて</option>${CT.map(c=>`<option ${cn.cf===c?"selected":""}>${c}</option>`).join("")}</select></label></div></div><div class="card"><div id="cl">${lst()}</div></div>`+logH();
+return `<div class="card fx"><h2>${cn.ed==="new"?"新規登録":"記録の編集"}</h2><div class="fl">${T("pid","患者管理番号（英数字とハイフンのみ）","text",'maxlength="20" placeholder="TEST-001"')}${T("date","カウンセリング実施日","date")}${S("type","カウンセリング内容",CT)}${T("staff","担当者")}${S("st","成約状況",ST)}${T("amt","見積金額（円）","number",'inputmode="numeric"')}${A("wish","患者の希望や悩み")}${A("expl","説明した治療内容")}${A("prop","提案内容")}${A("react","患者の反応や希望")}${A("next","次回対応内容")}${A("memo","自由記入欄")}</div><p class="hint">患者の氏名・生年月日・連絡先は書かないでください（患者名は保存しない設計です）。</p><div class="top" style="margin-top:12px"><span><button class="pr" data-cn="save">保存</button> <button data-cn="cancel">キャンセル</button></span><span>${cn.ed!=="new"?`<button data-cn="del" style="color:var(--ng)">${cn.del?"もう一度押して削除":"削除"}</button>`:""}</span></div><div id="cm" class="ng"></div></div>`}
+V.cn=()=>cn.ed!==null?form():`<div class="card fx"><div class="top"><h2 style="margin:0">カウンセリング記録</h2><button class="pr" data-cn="new" style="font-size:20px">＋ 新規登録</button></div><div class="fl" style="margin-top:12px"><label class="fld"><span>管理番号で検索（全期間・履歴は時系列）</span><input type="text" id="q" value="${esc(cn.q)}" placeholder="例: TEST-001"></label><label class="fld"><span>カテゴリーで絞り込み</span><select id="cf"><option value="">すべて</option>${CT.map(c=>`<option ${cn.cf===c?"selected":""}>${c}</option>`).join("")}</select></label></div></div><div class="card"><div id="cl">${lst()}</div></div>`;
 V.cs=()=>{const rs=mrs();const g=(arr,fn)=>arr.map(k=>{const x=cst(rs.filter(r=>fn(r)===k));return`<tr><td>${esc(k)}</td><td>${x.n}</td><td>${x.w}</td><td>${x.n?x.rate.toFixed(1)+"%":"–"}</td></tr>`}).join("");
 const tb=(t,rows)=>`<div class="card"><h2>${t}</h2><div class="sc"><table><tr><th>区分</th><th>カウンセリング件数</th><th>成約件数</th><th>成約率</th></tr>${rows}</table></div></div>`;
-return WARN+csum()+tb("カテゴリー別",g(CT,r=>r.type))+tb("担当者別",g([...new Set(rs.map(r=>r.staff||"未入力"))],r=>r.staff||"未入力"))};
+return csum()+tb("カテゴリー別",g(CT,r=>r.type))+tb("担当者別",g([...new Set(rs.map(r=>r.staff||"未入力"))],r=>r.staff||"未入力"))};
 document.addEventListener("input",e=>{if(e.target.id==="q"){cn.q=e.target.value;$("#cl").innerHTML=lst()}});
 document.addEventListener("change",e=>{if(e.target.id==="cf"){cn.cf=e.target.value;$("#cl").innerHTML=lst()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cn]");if(!b)return;const a=b.dataset.cn;
@@ -252,16 +301,16 @@ function colRows(){document.querySelectorAll("[data-row]").forEach(tr=>{const r=
 const opt=(a,v)=>a.map(o=>`<option ${v===o?"selected":""}>${o}</option>`).join("");
 form=function(){const ed=cn.ed!=="new";
 const rw=cn.rows.map((r,i)=>`<tr data-row="${i}"><td><input type="text" data-c="pid" value="${esc(r.pid)}" maxlength="20" placeholder="TEST-001"></td><td><select data-c="type">${opt(CT,r.type)}</select></td><td><select data-c="st">${opt(ST,r.st)}</select></td><td><input type="number" inputmode="numeric" data-c="amt" value="${esc(r.amt)}"></td><td><input type="text" data-c="memo" value="${esc(r.memo)}"></td>${ed?"":`<td><button data-cx="rm" data-i="${i}" aria-label="行を削除">×</button></td>`}</tr>`).join("");
-return WARN+`<div class="card fx"><h2>${ed?"記録の編集":"今日の登録"}</h2><label class="fld" style="max-width:280px"><span>実施日</span><input type="date" id="cd" value="${esc(cn.date)}"></label><div class="sc" style="margin-top:14px"><table class="cr"><tr><th>患者No</th><th>カウンセリング内容</th><th>成約状況</th><th>自費成約金額（円）</th><th>メモ</th>${ed?"":"<th></th>"}</tr>${rw}</table></div>${ed?"":'<button data-cx="add" style="margin-top:12px">＋ 行を追加</button>'}<p class="hint">患者の氏名・生年月日・連絡先は書かないでください。患者Noは英数字とハイフンのみ。患者Noが空欄の行は登録されません。金額は成約のときだけ集計されます。</p><div class="top" style="margin-top:12px"><span><button class="pr" data-cx="save">${ed?"保存":"登録する"}</button> <button data-cx="cancel">キャンセル</button></span>${ed?`<button data-cx="del" style="color:var(--ng)">${cn.del?"もう一度押して削除":"削除"}</button>`:""}</div><div id="cm" class="ng"></div></div>`};
+return `<div class="card fx"><h2>${ed?"記録の編集":"今日の登録"}</h2><label class="fld" style="max-width:280px"><span>実施日</span><input type="date" id="cd" value="${esc(cn.date)}"></label><div class="sc" style="margin-top:14px"><table class="cr"><tr><th>患者No</th><th>カウンセリング内容</th><th>成約状況</th><th>自費成約金額（円）</th><th>メモ</th>${ed?"":"<th></th>"}</tr>${rw}</table></div>${ed?"":'<button data-cx="add" style="margin-top:12px">＋ 行を追加</button>'}<p class="hint">患者の氏名・生年月日・連絡先は書かないでください。患者Noは英数字とハイフンのみ。患者Noが空欄の行は登録されません。金額は成約のときだけ集計されます。</p><div class="top" style="margin-top:12px"><span><button class="pr" data-cx="save">${ed?"保存":"登録する"}</button> <button data-cx="cancel">キャンセル</button></span>${ed?`<button data-cx="del" style="color:var(--ng)">${cn.del?"もう一度押して削除":"削除"}</button>`:""}</div><div id="cm" class="ng"></div></div>`};
 lst=function(){const q=cn.q.trim().toLowerCase();
 const rs=C().filter(r=>(!cn.cf||r.type===cn.cf)&&(q?String(r.pid).toLowerCase().includes(q):r.date&&r.date.slice(0,7)===ck()));
 rs.sort((a,b)=>q?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
 const h=q?`<p class="hint">患者No「${esc(cn.q)}」の履歴（全期間・古い順）</p>`:`<p class="hint">${cur.y}年${cur.m}月の記録（新しい順）</p>`;
 if(!rs.length)return h+'<p class="lb">該当する記録がありません</p>';
 return h+'<div class="sc"><table><tr><th>実施日</th><th>患者No</th><th>内容</th><th>成約状況</th><th>自費成約金額</th><th>メモ</th><th></th></tr>'+rs.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.pid)}</td><td>${esc(r.type)}</td><td><span class="b ${SC[ST.indexOf(r.st)]}">${esc(r.st)}</span></td><td>${f(num(r.amt))}円</td><td style="text-align:left">${esc(r.memo)}</td><td><button data-cx="ed" data-id="${esc(r.id)}">編集</button></td></tr>`).join("")+"</table></div>"};
-V.cn=()=>cn.ed!==null?form():WARN+`<div class="card fx"><div class="top"><h2 style="margin:0">カウンセリング記録</h2><button class="pr" data-cx="new" style="font-size:20px">＋ 今日の登録</button></div><div class="fl" style="margin-top:12px"><label class="fld"><span>患者Noで検索（全期間・履歴は時系列）</span><input type="text" id="q" value="${esc(cn.q)}" placeholder="例: TEST-001"></label><label class="fld"><span>カテゴリー（カウンセリング内容）で絞り込み</span><select id="cf"><option value="">すべて</option>${opt(CT,cn.cf)}</select></label></div></div><div class="card"><div id="cl">${lst()}</div></div>`+logH();
+V.cn=()=>cn.ed!==null?form():`<div class="card fx"><div class="top"><h2 style="margin:0">カウンセリング記録</h2><button class="pr" data-cx="new" style="font-size:20px">＋ 今日の登録</button></div><div class="fl" style="margin-top:12px"><label class="fld"><span>患者Noで検索（全期間・履歴は時系列）</span><input type="text" id="q" value="${esc(cn.q)}" placeholder="例: TEST-001"></label><label class="fld"><span>カテゴリー（カウンセリング内容）で絞り込み</span><select id="cf"><option value="">すべて</option>${opt(CT,cn.cf)}</select></label></div></div><div class="card"><div id="cl">${lst()}</div></div><button data-cx2="log" style="margin-top:14px">操作履歴を見る</button>`;
 V.cs=()=>{const rs=mrs();const g=arr=>arr.map(k=>{const x=cst(rs.filter(r=>r.type===k));return`<tr><td>${esc(k)}</td><td>${x.n}</td><td>${x.w}</td><td>${x.n?x.rate.toFixed(1)+"%":"–"}</td></tr>`}).join("");
-return WARN+csum()+`<div class="card"><h2>カテゴリー別</h2><div class="sc"><table><tr><th>区分</th><th>カウンセリング件数</th><th>成約件数</th><th>成約率</th></tr>${g(CT)}</table></div></div>`};
+return csum()+`<div class="card"><h2>カテゴリー別</h2><div class="sc"><table><tr><th>区分</th><th>カウンセリング件数</th><th>成約件数</th><th>成約率</th></tr>${g(CT)}</table></div></div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cx]");if(!b)return;const a=b.dataset.cx;
 if(a==="new"){cn.ed="new";cn.del=null;cn.date=today();cn.rows=[blank(),blank(),blank()]}
 else if(a==="ed"){const r=C().find(x=>x.id===b.dataset.id);if(!r)return;cn.ed=r.id;cn.del=null;cn.date=r.date;cn.rows=[{pid:r.pid,type:r.type,st:r.st,amt:r.amt==null?"":r.amt,memo:r.memo||""}]}
@@ -277,6 +326,8 @@ if(cn.ed==="new"){rs.forEach(r=>{const o={id:Date.now().toString(36)+Math.random
 else{const o=C().find(x=>x.id===cn.ed);if(o){const r=rs[0];Object.assign(o,{pid:r.pid.trim(),date:cn.date,type:r.type,st:r.st,amt:num(r.amt),memo:r.memo});lg("編集",o.id)}}
 cur={y:+cn.date.slice(0,4),m:+cn.date.slice(5,7)};save();cn.ed=null;cn.del=null}
 render();scrollTo(0,0)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cx2]");if(!b)return;if(b.dataset.cx2==="log"){tab="log"}else if(b.dataset.cx2==="back"){tab="cn";cn.ed=null}else return;render();scrollTo(0,0)});
+V.log=()=>'<button data-cx2="back" style="margin-bottom:12px">← カウンセリングに戻る</button>'+logH();
 mk();render();
 </script>
 </body>
