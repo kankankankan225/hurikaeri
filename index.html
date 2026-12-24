@@ -67,11 +67,33 @@ svg.ch{width:100%;height:auto}
 .lg{font-size:14px;color:var(--mut)}
 .hint{font-size:14px;color:var(--mut);margin-top:4px}
 #report{display:none}
+#pvbar{display:none}
+body.pv .app{display:none}
+body.pv #report{display:block;color:#1d2b3a;font-size:13px;line-height:1.4;max-width:1100px;margin:0 auto;padding:16px;background:#fff}
+body.pv #pvbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:1100px;margin:0 auto;padding:16px 16px 0}
+body.pv #report .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid #4aa3df;padding-bottom:4px;margin-bottom:8px}
+body.pv #report h1{font-size:19px;margin:0;color:#2b86c5}
+body.pv #report .ly{font-size:11px;color:#44586b;white-space:nowrap}
+body.pv #report .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+body.pv #report .kb{background:#f2f8fc;border-radius:6px;padding:6px 10px 7px}
+body.pv #report .kb span{display:block;font-size:10px;color:#5a7185}
+body.pv #report .kb b{display:block;font-size:20px;line-height:1.25}
+body.pv #report .kb em{display:block;font-style:normal;font-size:11px;font-weight:700}
+body.pv #report .g3{display:grid;grid-template-columns:1.25fr 1fr 1.15fr;gap:12px}
+body.pv #report table{margin-bottom:4px}
+body.pv #report th,#report td{padding:2px 5px;border-bottom:1px solid #dbe7f1;font-size:11px}
+body.pv #report th{background:#eaf5fc;color:#44586b}
+body.pv #report h3{font-size:12px;margin:0 0 4px;color:#2b86c5}
+body.pv #report h3.cs{margin-top:10px}
+body.pv #report .rvg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin-top:10px}
+body.pv #report .rvi{background:#f7fafc;border-left:3px solid #bcd9ee;border-radius:0 4px 4px 0;padding:5px 8px;min-height:50px}
+body.pv #report .rvi h3{margin:0 0 2px}
+body.pv #report .rv{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10.5px;line-height:1.4}
 @media print{
 @page{size:A4 landscape;margin:7mm}
 :root{padding:0}
 html,body{background:#fff!important}
-.app,body::before{display:none!important}
+.app,body::before,#pvbar{display:none!important}
 #report{display:block;color:#1d2b3a;font-size:11px;line-height:1.3}
 #report .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid #4aa3df;padding-bottom:4px;margin-bottom:8px}
 #report h1{font-size:19px;margin:0;color:#2b86c5}
@@ -121,6 +143,7 @@ html,body{background:#fff!important}
 </header>
 <main id="main"></main>
 </div>
+<div id="pvbar"><button class="pr" data-act="print2">印刷する</button><button data-act="printclose">閉じる</button><span class="hint">印刷画面が出ないときは、Safariの共有ボタン（□に↑）→「プリント」から印刷できます。PDFにする場合も共有ボタンから保存できます。</span></div>
 <div id="report"></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -240,7 +263,9 @@ save();upd()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab],[data-act]");if(!b)return;
 if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);return}
 const a=b.dataset.act;
-if(a==="print"){report();window.print()}
+if(a==="print"){report();document.body.classList.add("pv");scrollTo(0,0)}
+if(a==="print2"){report();window.print()}
+if(a==="printclose"){document.body.classList.remove("pv")}
 if(a==="exp"){const t=$("#bk");t.value=JSON.stringify(D);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}$("#bkm").textContent=ok?"コピーしました":"表示された文字列を控えてください"}
 if(a==="imp"){try{const x=JSON.parse($("#bk").value);if(!x||!x.m)throw 0;D=x;if(!D.t)D.t={};normD();save();$("#bkm").textContent="復元しました";upd()}catch(x){$("#bkm").textContent="復元できませんでした（形式を確認してください）"}}});
 $("#pv").onclick=()=>mv(-1);$("#nx").onclick=()=>mv(1);
